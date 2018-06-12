@@ -15,3 +15,21 @@ for detailed instructions on how to setup leihs for the first time, as well as u
 # Troubleshooting
 
 Having carefully followed the described steps, Ansible playbooks should run smoothly. However, the world is not perfect, so in case of troubles one may take a look at [the possible caveats](https://github.com/leihs/leihs/wiki/Deployment-Caveats).
+
+# Server Overview
+
+Installation and upgrades are mostly using Ansible, which means any details about the setup
+can be gathered by reading the relevant playbook and roles.
+However, the following gives a very high-level overview about what is installed on the server,
+to help with troubleshooting or (unsupported!) manual installations.
+Where the configuration makes it possible to customizes some settings, the following is referring to the default values used.
+
+## Data Directory
+
+- application code and settings are under `/leihs`
+
+## Software
+
+- Postgres
+
+- Rails
