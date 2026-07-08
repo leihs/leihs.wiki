@@ -21,6 +21,7 @@ If a user requests an alternative pickup location, the lending managers hand the
 - Each inventory pool can define one or more pickup locations.
 - Pickup locations are managed as their own entities, similar to user groups.
 - The address and other details of a pickup location are entered in a separate text field when creating it, and shown in the pool description in the borrow area.
+- Pickup locations don't have their own open-dates settings. The inventory pool's own open-dates settings (`workdays`, `holidays`, etc.) apply automatically to all of its alternative pickup locations.
 
 ## Inventory Section
 
