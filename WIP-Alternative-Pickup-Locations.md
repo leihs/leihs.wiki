@@ -26,6 +26,7 @@ If a user requests an alternative pickup location, the lending managers hand the
 
 - New field on the model: **transportable**, meaning "items of this model can be shipped by courier."
 - Logic: this field is enabled by default. If items of a model cannot be transported by courier, the checkbox is disabled.
+- If no alternative pickup locations are defined then this field is not displayed.
 
 ![Legacy inventory form field (is transportable)](images/pickup-locs-06-legacy-inventory-transportable-field.png)
 
