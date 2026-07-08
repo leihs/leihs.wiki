@@ -6,8 +6,6 @@ An inventory pool has one main warehouse, which is the default pickup location. 
 
 If a user requests an alternative pickup location, the lending managers hand the ordered items to an internal courier, who transfers them to the requested pickup location within a configurable buffer time. This transfer time must be factored into both the pickup date calculation and the loan period. When an item is returned at an alternative pickup location, the staff there hand it back to the courier, who returns it to the main warehouse.
 
-![Admin pool alternative pickup locations](images/pickup-locs-12-admin.png)
-
 ## Admin Section
 
 - Two new inventory pool settings entities for the buffer time:
@@ -15,6 +13,8 @@ If a user requests an alternative pickup location, the lending managers hand the
   - `transfer_buffer_after_drop_off` (number, e.g. 3) — buffer time for transferring the item back to the main warehouse
 - If left empty, the value defaults to 0.
 - The buffer times only apply to alternative pickup locations, not to the main warehouse itself.
+
+![Admin pool alternative pickup locations](images/pickup-locs-12-admin.png)
 
 **Alternative pickup locations**
 
