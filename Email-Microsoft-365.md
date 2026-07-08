@@ -1,8 +1,5 @@
 # Microsoft 365 Email Integration
 
-> **Note**: This feature is not released yet but is available in the `main` branch for testing. 
-> See  [PR #2030](https://github.com/leihs/leihs/pull/2030)) for the implementation details and follow the instructions below to set up a test environment.
-
 ## Overview
 
 Leihs can send notification emails (reservation confirmations, reminders, etc.) through Microsoft 365 instead of traditional SMTP. This uses modern OAuth2 authentication via the Microsoft Graph API.
