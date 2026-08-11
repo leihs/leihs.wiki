@@ -51,6 +51,7 @@ The calendar shows the pickup location chosen in the catalog filter, or lets the
 - If a model is not transportable and cannot be picked up at an alternative location, this is indicated to the user in the calendar.
 - If no pool has any alternative pickup locations defined, no pickup location selector is offered in the catalog filter or the calendar.
 - Information about alternative pickup locations, such as opening hours or address, is shown under the "Inventory Pools" menu item.
+- If an item is picked up at the main warehouse, it must also be returned there. This is not enforced by the application, so a corresponding note is shown to the user in the borrow section.
 
 ![Calendar info (model not transportable)](images/pickup-locs-05-calendar-not-transportable.png)
 
