@@ -37,7 +37,7 @@ Before you begin, ensure you have:
 - **Microsoft 365 account** with access to the [Azure Portal](https://portal.azure.com) (you'll need to create an "App Registration")
 - **Leihs admin access** to configure email settings
 - **HTTPS**: Your Leihs instance must be accessible via HTTPS (required for OAuth)
-- **A mailbox** to send from - either:
+- **A mailbox** to send from (new or existing one) - either:
   - A regular licensed user mailbox, OR
   - A shared mailbox with sign-in enabled ([see appendix](#appendix-using-a-shared-mailbox-no-license-cost))
 
@@ -179,7 +179,7 @@ Click **Save**.
 
 ## Step 5: Connect a Mailbox
 
-You need to authorize Leihs to send emails from a specific mailbox.
+You need to authorize Leihs to send emails from a specific mailbox. All mailboxes that are configured as email addresses in inventory pool must be added.
 
 ### 5.1 Add the Mailbox
 
@@ -440,18 +440,20 @@ Replace `YOUR_CLIENT_ID` with the Application (client) ID and `YOUR_SP_OBJECT_ID
 
 #### 4.4 Create a Management Scope
 
-This restricts the app to send only from specific mailboxes. Replace the email address with your Leihs sending mailbox:
+This restricts the app to send only from specific mailboxes, this must be set to allow sending from all mailboxes that are configured as email addresses in inventory pools.
+Replace the email address with your Leihs sending mailbox:
 
 ```powershell
 New-ManagementScope -Name "Leihs Mailbox" -RecipientRestrictionFilter "PrimarySmtpAddress -eq 'your-leihs-mailbox@example.com'"
 ```
 
+To allow multiple mailboxes, use an `-or` filter:
+```powershell
+New-ManagementScope -Name "Leihs Mailboxes" -RecipientRestrictionFilter "PrimarySmtpAddress -eq 'mailbox1@example.com' -or PrimarySmtpAddress -eq 'mailbox2@example.com'"
+```
+
 ![Management Scope Created](https://raw.githubusercontent.com/wiki/leihs/leihs/images/email-ms365-rbac-14-ps-mgmt-scope-result.png)
 
-> **Tip**: To allow multiple mailboxes, use an `-or` filter:
-> ```powershell
-> New-ManagementScope -Name "Leihs Mailboxes" -RecipientRestrictionFilter "PrimarySmtpAddress -eq 'mailbox1@example.com' -or PrimarySmtpAddress -eq 'mailbox2@example.com'"
-> ```
 
 #### 4.5 Assign the Mail.Send Role
 
