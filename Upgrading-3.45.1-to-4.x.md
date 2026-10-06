@@ -1,8 +1,8 @@
 # Upgrading from v3 to v4
 
-Install the new server from scratch as described [above](https://github.com/leihs/leihs/wiki/Deployment#installing-from-scratch).
+Install the new server from scratch as described in [Deployment](Deployment#installing-from-scratch).
 
-Ensure your old `v3` server is at version [3.45.1](https://github.com/leihs/leihs/releases/tag/3.45.1). For this follow our upgrade instructions described [here](https://github.com/leihs/leihs/wiki/Upgrades).
+Ensure your old `v3` server is at version [3.45.1](https://github.com/leihs/leihs/releases/tag/3.45.1). For this follow our upgrade instructions described in [Upgrades](Upgrades).
 
 Specify the old and new hosts accordingly. From within the new `leihs` directory, do the following:
 ```

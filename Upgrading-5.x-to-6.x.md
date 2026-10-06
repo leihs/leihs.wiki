@@ -1,3 +1,5 @@
+# Upgrading from 5.x to 6.x
+
 - deployment: the inventory configuration needs to be adjusted. An [example commit with these changes](https://github.com/leihs/demo.leihs.zhdk.ch/commit/a99c8fd553e59802e2805626f893a47b04e06831) can be seen in the demo hosting repository.
 - copy the declaration of `leihs_external_hostname` from `settings/yourhost.yml` to `host_vars/yourhost.yml` file for this host.
 - make sure the `leihs_external_hostname` `host_vars/yourhost.yml` defines the correct external hostname, with no scheme, e.g. `leihs_external_hostname: "leihs.example.org"`

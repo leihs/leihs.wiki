@@ -1,12 +1,11 @@
 # Scenarios specification
 
-Our scenarios are specified within the`.feature` files and written in a human-readable syntax (Gherkin). They are always up-to-date as they are simultaneously integrated and used as tests in our continuous integration setup. ~~You can read them [here](https://relishapp.com/leihs/).~~ We are evaluating a new solution to show the feature list. Stay tuned.
+Some of our scenarios are specified in `.feature` files written in a human-readable syntax (Gherkin), mainly in the `legacy` and `integration-tests` submodules. They are run as tests in our continuous integration setup. See also [Feature tests](Feature-Tests).
 
 # Technical documentation
 
-Is to be found within our [documentation submodule](https://github.com/leihs/leihs_documentation/tree/master).
+Technical notes (e.g. on the architecture and business logic) are found in the [documentation submodule](https://github.com/leihs/leihs_documentation/tree/master). The READMEs of the respective submodules describe how to set up, run and test them.
 
 # Release Notes
 
-The list of changes made to Leihs has changed. Since version 4.5 the human readable change list is only updated [here](https://github.com/leihs/leihs/releases)
-
+The release notes are published at https://github.com/leihs/leihs/releases.

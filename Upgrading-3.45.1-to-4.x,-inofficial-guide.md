@@ -1,7 +1,7 @@
 # Upgrading from v3.45.1 to v4.19
 
 The steps below were tested in practice in June 2018 on Debian 9.4 as both Ansible ("control") machine and Leihs server following the guide
-[here](https://github.com/leihs/leihs-instance/blob/master/GUIDE.md)
+[here](https://github.com/leihs/leihs-instance/blob/93c21c4696b69b0d01262e40e1806c5b01225501/GUIDE.md) (since removed)
 In doing so I encountered a lot of unanswered questions and lacking documentation. Therefore I hereby document the steps I did to upgrade my Leihs production server.
 There is no guarantee the information provided here is correct or particularly elegant. It is just the way I did things. On the positive side, what I did actually lead to a working upgraded Leihs instance.
 Unfortunately, to my knowledge, the **only foolproof way** to upgrade to the current stable release is to install each and every minor version increments (ignorning smaller patch releases). In theory you could probably skip a huge number of versions, but there is no official documentation on what is tested and safe to skip. Initially following the official upgrade guide, I started with v4.11 and encountered problems with wrongly named DB columns and missing function names. Therefore I bit the bullet and installed the complete list of version increments, documenting each step, until I reached v4.19.0. I wrote a small script that makes the cloing part a bit easier. The script downloads each version into a separate directory, which makes it possible to test out the deployment on a non production machine, fix any errors you encounter specific to each version, and then play back the whole upgrade process in a short time on your production machine.
