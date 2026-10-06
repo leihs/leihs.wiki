@@ -10,7 +10,7 @@ Many organizations have disabled "legacy authentication" (basic username/passwor
 
 - Works with modern security policies
 - Doesn't require app passwords
-- Automatically refreshes authentication tokens
+- Automatically refreshes authentication tokens when sending
 - Supports shared mailboxes ([see appendix](#appendix-using-a-shared-mailbox-no-license-cost))
 
 ## Choose Your Authentication Method
@@ -35,7 +35,7 @@ Leihs supports two ways to authenticate with Microsoft 365. Choose the one that 
 Before you begin, ensure you have:
 
 - **Microsoft 365 account** with access to the [Azure Portal](https://portal.azure.com) (you'll need to create an "App Registration")
-- **Leihs admin access** to configure email settings
+- **Leihs system administrator access** to configure email settings
 - **HTTPS**: Your Leihs instance must be accessible via HTTPS (required for OAuth)
 - **A mailbox** to send from (new or existing one) - either:
   - A regular licensed user mailbox, OR
@@ -150,9 +150,9 @@ Now enter the Azure app details in Leihs.
 
 ### 4.1 Open Email Settings
 
-1. Log in to Leihs as an administrator
+1. Log in to Leihs as a system administrator
 2. Go to **Admin** → **Settings** → **Email**
-3. The page shows two tabs: **Settings** (current configuration) and **Test & History** (send test emails, view sent log)
+3. The page shows the tabs **Settings** (current configuration), **MS365 Mailboxes** (only in delegated mode) and **Test & History** (send test emails, view sent log)
 
 ![Email Settings page](https://raw.githubusercontent.com/wiki/leihs/leihs/images/email-ms365-21-email-settings-top.png)
 
@@ -170,8 +170,8 @@ In the **Microsoft 365 OAuth Settings** section:
 - Leave **Token URL** and **Graph Send URL** as their defaults — `{tenant_id}` / `{user_id}` placeholders are substituted automatically when emails are sent
 
 Also configure:
-- **default_from_address**: Enter the email address you'll send from (must match an authorized mailbox)
-- **openssl_verify_mode**: Set to `none`
+- **Sending Emails Enabled**: must be checked, otherwise no emails are sent at all
+- **From**: Enter the default email address you'll send from (must match an authorized mailbox)
 
 Click **Save**.
 
@@ -179,7 +179,7 @@ Click **Save**.
 
 ## Step 5: Connect a Mailbox
 
-You need to authorize Leihs to send emails from a specific mailbox. All mailboxes that are configured as email addresses in inventory pool must be added.
+You need to authorize Leihs to send emails from a specific mailbox. All mailboxes that are configured as email addresses of inventory pools must be added, as well as the default **From** address (used e.g. for password reset emails and for pools without an email address).
 
 ### 5.1 Add the Mailbox
 
@@ -194,7 +194,7 @@ You need to authorize Leihs to send emails from a specific mailbox. All mailboxe
 
 You'll be redirected to Microsoft's sign-in page:
 
-1. Sign in with the Microsoft account that owns the mailbox
+1. Sign in with the Microsoft account that owns the mailbox. The token is stored for the email address entered in step 5.1, so the account must match that address exactly.
 2. Review the permissions being requested:
    - "Send mail as you"
    - "Maintain access to data you have given it access to"
@@ -231,7 +231,7 @@ If the email arrives successfully, your Microsoft 365 email integration is compl
 
 ### 6.1 Email History
 
-Below the test form, the **Email History** table lists recent send attempts with status (Sent/Failed), retry count, and the response message returned by Microsoft Graph. Use it to verify both happy and error paths and to debug delivery problems.
+Below the test form, the **Email History** table lists recent send attempts with status (Sent/Failed). Click an entry to see the number of attempts and the error message returned by Microsoft Graph. Use it to verify both happy and error paths and to debug delivery problems.
 
 ![Email History](https://raw.githubusercontent.com/wiki/leihs/leihs/images/email-ms365-27-email-history.png)
 
@@ -241,7 +241,7 @@ Below the test form, the **Email History** table lists recent send attempts with
 
 ### Token Refresh
 
-Access tokens expire after approximately 1 hour. Leihs automatically refreshes them using a refresh token - you don't need to do anything. You can see the current token expiration in the **MS365 Mailboxes** tab under **Token Expires**.
+Access tokens expire after approximately 1 hour. Leihs refreshes them using a refresh token, but only when an email is sent and the token expires within the next 5 minutes; there is no background refresh. You can see the current token expiration in the **MS365 Mailboxes** tab under **Token Expires**. A mailbox that has not sent emails for a while therefore shows **Expiring Soon** or **Expired**, but still works as long as its refresh token is valid.
 
 ### Renewing an Expired Client Secret
 
@@ -257,7 +257,7 @@ Failed to refresh MS365 token for sender: your-email@example.com
 2. In Leihs, go to **Admin** → **Settings** → **Email** → **Edit**
 3. Replace the old Client Secret with the new one
 4. Click **Save**
-5. **Wait for the token to refresh**: The new secret will be used when Leihs next refreshes the access token. Check the **Token Expires** column in **MS365 Mailboxes** - after this time passes, the new secret will be active.
+5. **Wait for the token to refresh**: The new secret is used when Leihs next refreshes the access token, i.e. with the first email sent after the time shown in the **Token Expires** column in **MS365 Mailboxes**.
 6. Once confirmed working, delete the old secret in Azure
 
 > **Tip**: Create the new secret before the old one expires so you have time to update Leihs without email downtime.
@@ -309,7 +309,7 @@ This method uses the **Client Credentials** OAuth flow with **Exchange Online RB
 
 - **Microsoft 365 account** with access to [Microsoft Entra admin center](https://entra.microsoft.com)
 - **Exchange Online administrator** access (to run PowerShell commands)
-- **Leihs admin access** to configure email settings
+- **Leihs system administrator access** to configure email settings
 - **A mailbox** to send from (regular or shared — no sign-in needed for this method)
 
 ### RBAC Step 1: Register an App in Azure
@@ -483,9 +483,7 @@ Test-ServicePrincipalAuthorization -Identity "YOUR_SP_OBJECT_ID" -Resource "othe
 
 ### RBAC Step 6: Configure Leihs
 
-> **Status**: Client Credentials (RBAC) support is implemented in Leihs ([PR #2030](https://github.com/leihs/leihs/pull/2030)) and verified end-to-end against the Microsoft Graph API.
-
-1. Log in to Leihs as an administrator
+1. Log in to Leihs as a system administrator
 2. Go to **Admin** → **Settings** → **Email** → **Edit**
 
 In the **Microsoft 365 OAuth Settings** section of the Edit modal:
@@ -497,7 +495,8 @@ In the **Microsoft 365 OAuth Settings** section of the Edit modal:
    - **Tenant ID**: the Directory (tenant) ID from RBAC Step 1.4
    - **Client Secret**: the secret Value from RBAC Step 2.2
    - Leave **Token URL** and **Graph Send URL** as their defaults — `{tenant_id}` / `{user_id}` placeholders are substituted automatically
-   - Set **default_from_address** to the mailbox you configured in the Management Scope (RBAC Step 4.4)
+   - Set **From** to a mailbox inside the Management Scope (RBAC Step 4.4)
+   - Check **Sending Emails Enabled**
 6. Click **Save**
 
 ![Edit SMTP — Client Credentials (RBAC) selected](https://raw.githubusercontent.com/wiki/leihs/leihs/images/email-ms365-24-edit-modal-rbac.png)
@@ -523,7 +522,7 @@ The email should arrive showing the sender as the mailbox you configured in the 
 
 ![Email Received](https://raw.githubusercontent.com/wiki/leihs/leihs/images/email-ms365-20-email-received.png)
 
-The **Email History** table below the test form records each attempt with status, retry count and the message returned by Microsoft Graph — useful for verifying both happy and error paths (e.g. an `ErrorInvalidUser` 404 for a sender outside the Management Scope).
+The **Email History** table below the test form records each send with its status; the detail page of an entry shows the number of attempts and the message returned by Microsoft Graph — useful for verifying both happy and error paths (e.g. an `ErrorInvalidUser` 404 for a sender outside the Management Scope).
 
 ![Email History](https://raw.githubusercontent.com/wiki/leihs/leihs/images/email-ms365-27-email-history.png)
 
@@ -551,7 +550,7 @@ If Leihs cannot obtain a token:
 
 Client secrets expire after the period you selected (max 24 months). When a secret expires, emails will stop sending.
 
-**To renew**: Create a new secret in Azure (same process as [RBAC Step 2](#rbac-step-2-create-a-client-secret)), update it in Leihs settings, then delete the old secret in Azure.
+**To renew**: Create a new secret in Azure (same process as [RBAC Step 2](#rbac-step-2-create-a-client-secret)), update it in Leihs settings, then delete the old secret in Azure. The mail service caches the access token in memory, so the new secret takes effect after the cached token expires (about 1 hour) or after a restart of the mail service.
 
 #### RBAC Propagation Delay
 

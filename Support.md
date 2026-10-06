@@ -2,7 +2,7 @@ If you need support, please create an issue in the leihs repository: https://git
 
 ## Companies and individuals offering commercial support
 
- * The Zürich University of the Arts supports external customers only if the instance does not differ from the documented standard leihs-environment. Please create a ticket to ask for support. We invoice on an hourly basis.
+ * [functional.swiss](https://functional.swiss) offers commercial support for leihs, in particular hosting leihs as software as a service (SaaS). Please contact [contact@functional.swiss](mailto:contact@functional.swiss).
 
 Add yourself to this list by editing this wiki page if you want to offer services around leihs.
 

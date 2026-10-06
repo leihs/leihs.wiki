@@ -1,17 +1,34 @@
 Authentication in _leihs_
 =========================
 
-The authentication within _leihs_ has been rewritten in version 5. 
-The new design provides two internal authentication methods:
+Users sign in via an _authentication system_. leihs provides two kinds:
 
-1. password authentication (rewritten and available as of version 5.0) ,
-2. e-mail authentication (planned for version 5.1), and 
-
-any number of _external authentication systems_ which can be bound to leihs via
-an API. See also [External Authentication](./external_authentication).
-
-Before version 5.0 binding custom authentication systems to _leihs_ required
-custom code to be integrated within leihs. Such an approach is neither
-necessary nor intended from _leihs_ 5.0 on.
+1. the built-in **password authentication** (authentication system with the id `password`), and
+2. any number of **external authentication systems**, which are bound to leihs via
+   an API. See [External Authentication](external_authentication).
 
 
+Authentication systems
+----------------------
+
+Authentication systems are managed by System-Admins in the admin interface under
+`/admin/system/authentication-systems/`. Each system has, among others:
+
+* an `id` (lowercase letters, digits, `_` and `-`, starting with a letter),
+* a `name` and a `description`,
+* a `type`, either `password` or `external`,
+* `enabled` and a `priority`; available systems are offered ordered by priority (highest first).
+
+A user can sign in via a system if the user is assigned to it directly or via a
+group. Admins assign users and groups to authentication systems.
+
+
+Password authentication
+-----------------------
+
+Signing in with a password additionally requires that password sign-in is
+enabled for the user (`password_sign_in_enabled`).
+
+Users who have forgotten their password can request a password reset link by
+e-mail (`/forgot-password`). Admins can also create a reset link for a user in
+the admin interface ("Reset Password" on the user page).
