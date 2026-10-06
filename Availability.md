@@ -30,17 +30,20 @@ Given a model, an inventory pool, entitlements for groups within the inventory p
 
 ### Computation
 
-https://github.com/leihs/leihs_legacy/blob/master/app/models/availability/main.rb
+The computation is implemented twice:
+* in the shared Clojure code ([`leihs.core.availability`](https://github.com/leihs/leihs-clj-shared/tree/master/src/leihs/core/availability)), used by the borrow and the new lending app,
+* in the legacy application ([`app/models/availability/main.rb`](https://github.com/leihs/leihs_legacy/blob/master/app/models/availability/main.rb)), used by the legacy lending and inventory sections.
+
+Both follow the same algorithm described below; the differences are noted where they apply. *Today* is determined in UTC by the shared code and in the configured time zone by the legacy application.
 
 #### Running reservations
 
 The starting position for the computation are the so-called **running reservations** for the model in the inventory pool. Each of these reservations must fulfill the following conditions:
 * The type is an `ItemLine`.
 * The status is not `draft`, `rejected`, `canceled` or `closed`.
-* The `unsubmitted` reservation is **not** from an expired basket (expired: `updated_at < (now() - settings.timeout_minutes)`).
-* The return back date of the reservation is *not overdue*. It means that the end date is not in the past and at the same time an item is assigned.
-     * Case: `status = 'signed' AND item_id IS NOT NULL` is clear (item handed over, in contract and not returned back yet).
-     * But what about: `status = 'approved' AND item_id IS NOT NULL` ???
+* The `unsubmitted` reservation is **not** from an expired basket (expired: `updated_at < (now() - settings.timeout_minutes)`, see [Borrow: basket and timeout](Borrow:-basket-and-timeout)).
+* It is not a reservation whose end date is in the past while no item is assigned (`end_date < today AND item_id IS NULL`). Reservations with an assigned item and an end date in the past are running (late return).
+* If an item is assigned, it is borrowable (`items.is_borrowable = TRUE`).
 
 They are sorted as follows:
 * `created_at ASC`
@@ -49,9 +52,9 @@ They are sorted as follows:
 
 #### Initial available quantities of the entitlement groups
 
-The system does not guarantuee that the entitled quantity of an entitlement group is actually available (due to retirement of items). To display the correct quantity in customer's booking calendar, the *initial available quantity of the entitlement groups is configurable*. In this particular case it is either the entitled quantity itself or the actual available quantity of the model (whichever of them is lower). 
+The system does not guarantee that the entitled quantity of an entitlement group is actually available (due to retirement of items). Therefore the shared code uses as initial available quantity of an entitlement group the entitled quantity or the number of borrowable items of the model in the inventory pool, whichever is lower. This applies to the customer's booking calendar as well as to the new lending app.
 
-However, in the case of the lending manager's booking calender and model's timeline it is always the entitled quantity. The reason for this being the need of the lending manager's to see all the possible conflicts and their causes.
+The legacy application (lending manager's booking calendar and model's timeline) uses the entitled quantity. The reason for this being the need of the lending managers to see all the possible conflicts and their causes.
 
 #### Changes of available quantities
 
@@ -65,11 +68,11 @@ The *changes* are computed as follows:
 * For every reservation in *running reservations* do:
     1. Determine the time span in which the quantity of one item of the model is unavailable for. Factors to consider:
         * Is an item already assigned?
-        * Do we deal with a delayed, outstanding return of the item? If yes, what is the replacement interval? <mark>(What is it exactly??? Currently it's 1 month.)</mark>
+        * Do we deal with a delayed, outstanding return of the item (late reservation)? If yes, the item is considered unavailable until today plus the replacement interval of 1 month. The legacy application considers only signed reservations as late; the shared code all reservations with an assigned item that are not returned.
         * Is start or end date in the past?
-        * What is the maintenance period of the model?
+        * What is the maintenance period of the model? It is added to the end date, counting the open days of the inventory pool. Only the legacy application considers it.
 
-       NOTE: This time span does not necessarily needs to be the same as `reservation.start_date` - `reservation.end_date`.
+       NOTE: This time span does not necessarily need to be the same as `reservation.start_date` - `reservation.end_date`.
 
     2. Check and ensure existence of changes in respect to the lower and upper bound dates of the time span:
         1. Unless a change exists for the lower bound date, then create one.
@@ -77,7 +80,7 @@ The *changes* are computed as follows:
        
        The newly created changes get the copy of the group allocations from those preceding them.
 
-    3. Determine the *inner changes* for the time span whose available quantities need to be updated. They are the ones, which lie between the lower and upper bound dates of the time span (`lower_bound_date <= inner_change_date < upper_bound_date`).
+    3. Determine the *inner changes* for the time span whose available quantities need to be updated. They are the ones, which lie between the lower and upper bound dates of the time span (`lower_bound_date <= inner_change_date <= upper_bound_date`).
 
     4. Determine the entitlement group, whose available quantities will be subtracted from each of the *inner changes*:
         1. Get the group candidates. They are prioritised and sorted as follows:
@@ -88,7 +91,7 @@ The *changes* are computed as follows:
         3. Among the group candidates find the first one, whose maximum available quantity for the time-span is at least 1.
         4. If still no group candidate could be chosen, then fallback to the general group anyway.
 
-    6. For each *inner change* do:
+    5. For each *inner change* do:
         1. Decrease the available quantity for the selected group candidate by 1.
         2. Assign the reservation to *running reservations* of the selected group candidate.
 
@@ -105,42 +108,42 @@ The *changes* are computed as follows:
 
 ```ruby
 module Example
-  @model = FactoryGirl.create(:model, product: 'Example Model')
-  @pool = FactoryGirl.create(:inventory_pool)
+  @model = FactoryBot.create(:model, product: 'Example Model')
+  @pool = FactoryBot.create(:inventory_pool)
 
-  @inventory_manager = FactoryGirl.create(:inventory_manager,
+  @inventory_manager = FactoryBot.create(:inventory_manager,
                                           inventory_pool: @pool,
                                           email: 'inventory_manager@example.com')
 
-  4.times { FactoryGirl.create(:item, model: @model, inventory_pool: @pool) }
+  4.times { FactoryBot.create(:item, model: @model, inventory_pool: @pool) }
 
-  @group_1 = FactoryGirl.create(:group, inventory_pool: @pool, name: 'Group 1')
-  FactoryGirl.create(:entitlement, model: @model, entitlement_group: @group_1, quantity: 2)
+  @group_1 = FactoryBot.create(:group, inventory_pool: @pool, name: 'Group 1')
+  FactoryBot.create(:entitlement, model: @model, entitlement_group: @group_1, quantity: 2)
 
-  @group_2 = FactoryGirl.create(:group, inventory_pool: @pool, name: 'Group 2')
-  FactoryGirl.create(:entitlement, model: @model, entitlement_group: @group_2, quantity: 1)
+  @group_2 = FactoryBot.create(:group, inventory_pool: @pool, name: 'Group 2')
+  FactoryBot.create(:entitlement, model: @model, entitlement_group: @group_2, quantity: 1)
 
-  @user_A = FactoryGirl.create(:customer, inventory_pool: @pool, email: 'user_a@example.com',
+  @user_A = FactoryBot.create(:customer, inventory_pool: @pool, email: 'user_a@example.com',
                                firstname: 'User', lastname: 'A') 
   @group_1.users << @user_A
   @group_2.users << @user_A
 
-  @user_B = FactoryGirl.create(:customer, inventory_pool: @pool, email: 'user_b@example.com',
+  @user_B = FactoryBot.create(:customer, inventory_pool: @pool, email: 'user_b@example.com',
                                firstname: 'User', lastname: 'B') 
   @group_2.users << @user_B
 
-  @user_C = FactoryGirl.create(:customer, inventory_pool: @pool, email: 'user_c@example.com',
+  @user_C = FactoryBot.create(:customer, inventory_pool: @pool, email: 'user_c@example.com',
                                firstname: 'User', lastname: 'C') 
 
   # Timecop.travel('2018-06-27') # personas travel date
 
-  @r1 = FactoryGirl.create(:reservation, model: @model, status: :approved, user: @user_A, inventory_pool: @pool,
+  @r1 = FactoryBot.create(:reservation, model: @model, status: :approved, user: @user_A, inventory_pool: @pool,
                            start_date: Date.parse('2018-06-26'), end_date: Date.parse('2018-07-05'))
-  @r2 = FactoryGirl.create(:reservation, model: @model, status: :approved, user: @user_B, inventory_pool: @pool,
+  @r2 = FactoryBot.create(:reservation, model: @model, status: :approved, user: @user_B, inventory_pool: @pool,
                            start_date: Date.parse('2018-06-27'), end_date: Date.parse('2018-06-28'))
-  @r3 = FactoryGirl.create(:reservation, model: @model, status: :approved, user: @user_C, inventory_pool: @pool,
+  @r3 = FactoryBot.create(:reservation, model: @model, status: :approved, user: @user_C, inventory_pool: @pool,
                            start_date: Date.parse('2018-06-27'), end_date: Date.parse('2018-07-11'))
-  @r4 = FactoryGirl.create(:reservation, model: @model, status: :approved, user: @user_A, inventory_pool: @pool,
+  @r4 = FactoryBot.create(:reservation, model: @model, status: :approved, user: @user_A, inventory_pool: @pool,
                            start_date: Date.parse('2018-07-02'), end_date: Date.parse('2018-07-03'))
 end
 
@@ -255,20 +258,18 @@ Given User B wants to reserve one more item of the model from 2018-06-27 to 2018
 ![Image of booking calendar of User B](https://raw.githubusercontent.com/leihs/leihs_documentation/master/sources/business_logic/availability_example/user_b_booking_calendar.png)
 
 Explanation of the time-clustered quantities:
-* Wed, 27 Jun 2018 - Wed, 28 Jun 2018
-    * 0 (`in_quantity` for Group 2) + 0 (`in_quantity` for Generel group `nil`) = 0
+* Wed, 27 Jun 2018 - Thu, 28 Jun 2018
+    * 0 (`in_quantity` for Group 2) + 0 (`in_quantity` for General group `nil`) = 0
 * Fri, 29 Jun 2018 - Sat, 30 Jun 2018
-    * 1 (`in_quantity` for Group 2) + 0 (`in_quantity` for Generel group `nil`) = 1
+    * 1 (`in_quantity` for Group 2) + 0 (`in_quantity` for General group `nil`) = 1
 * Mon, 02 Jul 2018 - Tue, 03 Jul 2018
-    * 1 (`in_quantity` for Group 2) + 0 (`in_quantity` for Generel group `nil`) = 1
+    * 1 (`in_quantity` for Group 2) + 0 (`in_quantity` for General group `nil`) = 1
 * Wed, 04 Jul 2018 - Thu, 05 Jul 2018
-    * 1 (`in_quantity` for Group 2) + 0 (`in_quantity` for Generel group `nil`) = 1
-* Wed, 04 Jul 2018 - Thu, 05 Jul 2018
-    * 1 (`in_quantity` for Group 2) + 0 (`in_quantity` for Generel group `nil`) = 1
+    * 1 (`in_quantity` for Group 2) + 0 (`in_quantity` for General group `nil`) = 1
 * Fri, 06 Jul 2018 - Wed, 11 Jul 2018
-    * 1 (`in_quantity` for Group 2) + 0 (`in_quantity` for Generel group `nil`) = 1
+    * 1 (`in_quantity` for Group 2) + 0 (`in_quantity` for General group `nil`) = 1
 * Thu, 12 Jul 2018 - ...
-    * 1 (`in_quantity` for Group 2) + 1 (`in_quantity` for Generel group `nil`) = 2
+    * 1 (`in_quantity` for Group 2) + 1 (`in_quantity` for General group `nil`) = 2
 
 #### Model's timeline
 
@@ -285,7 +286,7 @@ One sees within it:
 
 ### Overbooking
 
-There is a difference between dealing with the availability data in borrow and lending sections. The availability imposes a hard constraint on the former one, but provides only orientation for the latter one. In other words, a customer can only reserve the available quantities provided by the computed values, but a lending manager can do whatever he or she likes and violate the total available quantities of the model or the entitled quantities of the entitlement groups.
+There is a difference between dealing with the availability data in borrow and lending sections. The availability imposes a hard constraint on the former one, but provides only orientation for the latter one. In other words, a customer can only reserve the available quantities provided by the computed values, but a lending manager can do whatever they like and violate the total available quantities of the model or the entitled quantities of the entitlement groups.
 
 #### Soft overbooking
 
@@ -293,7 +294,7 @@ It was described before, how the entitlement groups are prioritised and how a gr
 
 ```ruby
 module Example
-  @r5 = FactoryGirl.create(:reservation, model: @model, status: :approved, user: @user_C, inventory_pool: @pool,
+  @r5 = FactoryBot.create(:reservation, model: @model, status: :approved, user: @user_C, inventory_pool: @pool,
                            start_date: Date.parse('2018-06-27'), end_date: Date.parse('2018-06-28'))
 end
 
@@ -320,7 +321,7 @@ If the available quantity (`in_quantity`) for some group and time span is **nega
 ```ruby
 module Example
   @model.items.take(2).each do |i|
-    i.update_attributes! \
+    i.update! \
       retired: Date.today,
       retired_reason: Faker::Lorem.sentence
   end
@@ -371,17 +372,18 @@ Given:
 * The available quantity for a user in a given time span is 2.
 * The user has ordered the quantity of 1 for a model in a given time span.  
 
-Under usual circumstances the customer would see available quantity 1 for a given time span. The customer wouldn't be able to increase the quantity to 2. But according to the availability context he or she can have 2. That's why this particular reservation already created by the user (or more if quantity > 1) have to be excluded from the availability computation in order to resolve the *self-blocking* problem.
+Under usual circumstances the customer would see available quantity 1 for a given time span. The customer wouldn't be able to increase the quantity to 2. But according to the availability context they can have 2. That's why this particular reservation already created by the user (or more if quantity > 1) have to be excluded from the availability computation in order to resolve the *self-blocking* problem.
 
 ### Factors of influence
 
 Availability computation:
-* Replacement interval (?)
-* Maintenance period (DB: `models.maintenance_period`)
+* Replacement interval for late reservations (1 month)
+* Maintenance period (DB: `models.maintenance_period`, legacy application only)
 
 Customer's booking calendar:
 * Open dates of the inventory pool (DB: `workdays`, `holidays`)
-* Reservation advance days (DB: `workdays.reservation_advance_days`)
+* Reservation advance days (DB: `inventory_pools.borrow_reservation_advance_days`)
+* Maximum reservation duration (DB: `inventory_pools.borrow_maximum_reservation_duration`)
 * Maximal allowed number of visits on workdays (DB: `workdays.max_visits`)
 * The actual available quantity of a model in regards to entitled quantity in the entitlement groups (see [Initial available quantities of the entitlement groups](#user-content-initial-available-quantities-of-the-entitlement-groups))
 
