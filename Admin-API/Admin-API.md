@@ -1,35 +1,31 @@
 # Admin-API
 
-As of version 4.0 a new administration interface and API _leihs_ has been added
-to leihs. This new interface and the corresponding API can be accessed via the
-path `/admin/`.
-
+The administration interface of _leihs_ is located under the path `/admin/`.
 
 
 ## API
 
-The newly created `/admin/*` routes are also accessible via an API. In fact the
-visible front-end communicates exclusively over this new API with the server.
-Exploring the new API can be done by inspecting the communication of the
-web-browser with the server. Experienced developers will know how to proceed to
-this end. See also the section "Example Applications" below.
+All `/admin/*` routes are also accessible via an API. The front-end
+communicates exclusively over this API with the server, so the API can be
+explored by inspecting the communication of the web browser with the server.
+See also the section "Example Applications" below.
+
+API clients must send the header `Accept: application/json`; otherwise the
+HTML page of the front-end is returned.
 
 
 ### Managed Entities and Resources
 
-A few resources under `/admin/` link to older implementations which are not
-designed to be driven automatically. But the more useful ones, like
-`/admin/users/` and `/admin/groups/` have been ported.
-
-As mentioned above the ported resources can be easily inspected with the
-developer tools of a browser.
+Most resources under `/admin/`, like `/admin/users/` and `/admin/groups/`, are
+part of the API. A few resources, like the inventory exports, are served by
+the legacy application and are not designed to be driven automatically.
 
 
 #### Updating Group Membership
 
-The resource `/admin/groups/:id/users/` used with the `PUT` updates the all the
+The resource `/admin/groups/:id/users/` used with `PUT` updates all the
 members of a group with one single request. This combination is not available
-via the front end but it is very useful for API clients.
+via the front-end but it is very useful for API clients.
 
 A request with the payload e.g.
 
@@ -41,28 +37,56 @@ A request with the payload e.g.
 ```
 
 sets the target group to have **exactly** the two users with the respective ids
-as members irregardless of the membership state before the request.
+as members regardless of the membership state before the request. The response
+contains the ids of the removed and added users.
 
-Supplying the previously supported `org_ids` and `emails` keys in **leihs >=
-6.0** will result in an unprocessable entity 422 response.
+Only the key `ids` is accepted; any other key results in an unprocessable
+entity 422 response.
 
 
-### API Token-Authentication
+### API Token Authentication
 
-For automated purposes the session cookies would be a poor way to authenticate
-with. _leihs_ as of version 4.0 features API-token authentication which are
-meant to be used for automated purposes.
+API tokens are meant for authenticating automated clients.
 
-An API-token is always bound to a user. Access to various parts of the
-application are restricted by the access rights the user has who is owner of
-the token.
+An API token is always bound to a user. Access to the various parts of the
+application is restricted by the access rights of the user who owns the token.
 
-For the time being tokens can be managed via the path
-`/my/user/me/api-tokens/`.
+Tokens are managed in the admin interface on the "API Tokens" tab of a user,
+i.e. under `/admin/users/:user-id/api-tokens/`. Admins can manage their own
+tokens, System-Admins the tokens of any user.
 
-To use a token with an API call it is added as an HTTP-header with
-the name `Authorization` and value `Token ${the_token}`. See also the
-specifications, e.g. https://github.com/leihs/leihs-admin/blob/05a23dfef3f7fb4cf80a4254c7485611ba7cc484/spec/features/groups/manage-group-users_batch-api_spec.rb#L16
+#### Scopes
+
+Each token has the following scopes:
+
+* `scope_read`, `scope_write`
+* `scope_admin_read`, `scope_admin_write`
+* `scope_system_admin_read`, `scope_system_admin_write`
+
+Read requests (e.g. `GET`) require only the read scopes, all other requests
+also the write scopes. The admin and system-admin scopes only take effect if
+the owner of the token is an Admin respectively a System-Admin.
+
+#### Expiry
+
+A token expires after one year by default. Expired tokens are rejected. A
+token of a user whose account is disabled is rejected as well.
+
+#### Usage
+
+A token is sent as the HTTP header `Authorization` with the value
+`Token ${the_token}`:
+
+```
+curl -H "Authorization: Token ${the_token}" \
+     -H "Accept: application/json" \
+     https://leihs.example.com/admin/groups/
+```
+
+Alternatively, HTTP basic authentication can be used, with the token as
+password and an arbitrary or empty username.
+
+See also the specifications, e.g. https://github.com/leihs/leihs-admin/blob/master/spec/features/groups/manage-group-users_batch-api_spec.rb,
 or the "Example Applications" below.
 
 

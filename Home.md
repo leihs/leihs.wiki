@@ -4,17 +4,17 @@ leihs is a system with which universities or other organizations can **manage, b
 
 # <a href="https://demo.leihs.zhdk.ch" target="_blank">Live demo</a>
 
-You can try out a live installation of leihs (the address is below). It's always pointing to the latest stable development release. If the demo happens to be down, please create an issue.
+You can try out a live installation of leihs (the address is below). It's always pointing to the latest stable release. If the demo happens to be down, please [create an issue](https://github.com/leihs/leihs/issues).
 
 Demo data is deleted and reset every 24 hours. It may also be deleted at any time during the day as deployment to the demo server is part of our continuous testing / deployment workflow.
 
-Below are the login details you can use. For the description of the roles see [here](https://github.com/leihs/leihs/wiki/Roles).
+Below are the login details you can use. For the description of the roles see [Roles](Roles).
 
 ### Normal User
 * **Username**: lynn.steuber@strosin.co.uk
 * **Password**: password
 
-### Group Manager
+### Entitlement Group Manager
 * **Username**: ruben@rempellueilwitz.biz
 * **Password**: password
 
@@ -36,15 +36,22 @@ Below are the login details you can use. For the description of the roles see [h
 
 The demo installation is located at https://demo.leihs.zhdk.ch.
 
+# Documentation
+
+* Concepts: [Roles](Roles), [Delegations](Delegations), [Availability](Availability), [Borrow: basket and timeout](Borrow:-basket-and-timeout), [Fields](Fields), [Composite field type](Composite-field-type)
+* Operation: [Deployment](Deployment), [Upgrades](Upgrades), [Reverse proxy](Reverse-Proxy), [Authentication](authentication), [External authentication](external_authentication), [Email via Microsoft 365](Email-Microsoft-365), [Languages](Languages), [Admin API](Admin-API)
+* Development: [Contributing](Contributing), [Feature tests](Feature-Tests), [Translation guide](Translation-Guide), [Technical documentation](Documentation)
+* [Support](Support)
+
 # Features
 Please read the manual (german only) https://github.com/leihs/manual/wiki
 
 # Release Notes
-The list of changes made to Leihs has changed. Since version 4.5 the human readable change list is only updated [here](https://github.com/leihs/leihs/releases)
+The release notes are published at https://github.com/leihs/leihs/releases.
 
 # Installation
-[Setup a Leihs instance](https://github.com/leihs/leihs-instance).
-The [leihs-deploy project](https://github.com/leihs/leihs_deploy) provides documentation on deploying Leihs.
+See [Deployment](Deployment) and [Upgrades](Upgrades).
+The [leihs-instance](https://github.com/leihs/leihs-instance) repository is an example of how to set up a leihs instance, and the [leihs-deploy project](https://github.com/leihs/leihs_deploy) provides documentation on deploying leihs.
 
 # Browsers
 
@@ -52,7 +59,7 @@ Firefox, Chrome and Safari are the only supported browsers.
 
 # Support
 
-If you are having troubles with the deployment, setting up the development environment or encounter bugs, please first take a look at our existing issue list. If you can't find an answer to your problem or question, then kindly make a new issue. We will occasionally take a look at it, while we don't guarantee any particular response.
+If you are having troubles with the deployment, setting up the development environment or encounter bugs, please first take a look at our [existing issue list](https://github.com/leihs/leihs/issues). See also [Support](Support). If you can't find an answer to your problem or question, then kindly make a new issue. We will occasionally take a look at it, while we don't guarantee any particular response.
 
 In case of our inability to support you, we encourage you or your organisation to find a suitable partner to support you. We at ZHdK do not feel obliged in any way to offer any kind of support.
 

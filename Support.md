@@ -1,4 +1,4 @@
-If you need support please create an issue on the leihs-community repository - https://github.com/leihs/community.
+If you need support, please create an issue in the leihs repository: https://github.com/leihs/leihs/issues. For general questions you can also use the discussions: https://github.com/leihs/leihs/discussions.
 
 ## Companies and individuals offering commercial support
 
@@ -11,6 +11,7 @@ Add yourself to this list by editing this wiki page if you want to offer service
 You should have the following experience or familiarity with the following software if you want to set up and support a leihs instance for someone:
 
  * Debian / Ubuntu
+ * PostgreSQL
  * [Ansible](https://www.ansible.com/) automation system
 
 Depending on what the customer wants to connect to leihs, the following experience might be useful:

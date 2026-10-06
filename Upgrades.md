@@ -1,12 +1,10 @@
 ## Upgrade procedure starting from version `4.0.0`
 
-Upgrades from version `4.0.0` are done using Ansible. For the most recent upgrade instructions see: https://github.com/leihs/leihs-instance/blob/master/GUIDE.md#upgrade. 
+Upgrades from version `4.0.0` on are done with the Ansible playbooks of the [leihs-deploy project](https://github.com/leihs/leihs_deploy), see also [Deployment](Deployment). The [leihs-instance](https://github.com/leihs/leihs-instance) repository is an example of how to set up and upgrade an instance (`./bin/deploy-leihs`).
 
-Also see: [Upgrading 3.45.1 to >= 4.0.0](https://github.com/leihs/leihs/wiki/Deployment#upgrading-from-v3-to-v4).
-
-### Upgrade sequence and instructions for 4.0.0 -> 7.x
-* [Upgrading 4.x to 5.x](https://github.com/leihs/leihs/wiki/Upgrading-4.x-to-5.x)
-* [Upgrading 5.x to 6.x](https://github.com/leihs/leihs/wiki/Upgrading-5.x-to-6.x)
+### Upgrade sequence and instructions for major versions
+* [Upgrading 4.x to 5.x](Upgrading-4.x-to-5.x)
+* [Upgrading 5.x to 6.x](Upgrading-5.x-to-6.x)
 
 ## Upgrade procedure up to version `3.72.0`
 
@@ -64,6 +62,6 @@ It's necessary to use a specific (and outdated) version of Rubygems to be able t
 
 
 ### Upgrade sequence and instructions for 2.9.14 -> 4.x
-* [Upgrading 2.9.14 to 3.0.0](https://github.com/leihs/leihs/wiki/Upgrading-2.9.14-to-3.0.0)
-* [Upgrading >= 3.0.0 to 3.45.1](https://github.com/leihs/leihs/wiki/Upgrading-3.0.0-to-3.45.1)
-* [Upgrading 3.45.1 to >= 4.0.0](https://github.com/leihs/leihs/wiki/Deployment#upgrading-from-v3-to-v4)
+* [Upgrading 2.9.14 to 3.0.0](Upgrading-2.9.14-to-3.0.0)
+* [Upgrading >= 3.0.0 to 3.45.1](Upgrading-3.0.0-to-3.45.1)
+* [Upgrading 3.45.1 to >= 4.0.0](Upgrading-3.45.1-to-4.x) (see also the [inofficial guide](Upgrading-3.45.1-to-4.x,-inofficial-guide))
