@@ -1,64 +1,134 @@
-# Translation
+# Languages
 
-Each application of leihs keeps its own translations:
+## Available languages
 
-| Application | Translation files | Format |
-|---|---|---|
-| legacy (manage, old inventory) | `legacy/locale/*/leihs.po` | gettext, see below |
-| borrow | `borrow/src/common/leihs/borrow/translations.cljc` | Clojure map, keyed by locale (`de-CH`, `en-GB`, `fr-CH`, …) |
-| lending | `lending/resources/i18n/translations.edn` | EDN map, keyed by locale |
-| inventory | `inventory/resources/public/inventory/assets/locales/{de,en,fr-CH}/translation.json` | i18next JSON; `inventory/bin/sync-locales` syncs the keys of all locales with `en` |
-| admin, my (shared UI parts like the navigation) | `admin/ui/src/locale/translations.json`, `my/ui/src/locale/translations.json` | JSON, keyed by language |
-| procure | `procure/client/src/locale/{de,en}.json` | JSON |
+leihs comes with a set of predefined languages, seeded into the `languages` table (see [database/db/seeds.sql](https://github.com/leihs/leihs_database/blob/master/db/seeds.sql)):
 
-Mail templates exist per language and are seeded into the database (`database/db/seeds.sql`).
+```
+leihs=# select * from languages;
+     name      | locale | default | active
+---------------+--------+---------+--------
+ English (UK)  | en-GB  | t       | t
+ English (US)  | en-US  | f       | t
+ Deutsch       | de-CH  | f       | t
+ Züritüütsch   | gsw-CH | f       | t
+ Castellano    | es     | f       | f
+ Français (CH) | fr-CH  | f       | f
+```
 
-The rest of this page describes the gettext based translation of the legacy application. All paths are relative to `legacy/`.
+Not every application is translated into every language; see [Translating the applications](#translating-the-applications).
 
-## Marking strings for translation while developing
+## Configuration
 
-In our HTML, ERB and HAML files, just use the usual gettext methods (e.g. `_("foo")`) to mark strings for translation. See Michael Grosser's [fast_gettext](https://github.com/grosser/fast_gettext) for more documentation on gettext, e.g. how to automatically adapt plurals in strings.
+Each leihs instance can activate/deactivate the existing languages as well as set its default one in the admin interface under Settings → Languages (`/admin/settings/languages/`). Exactly one language must be the default, and it must be active. Users choose their language in the user menu.
 
-In JavaScript and CoffeeScript files, we use [Jed](https://messageformat.github.io/Jed/) for gettext-like translation.
+# Contributing translations
 
-## Locale files
+Translations are contributed as a pull request to the respective repositories (see [Contributing](Contributing)):
 
-The locale files are located in the `locale` directory. To translate leihs to your language, edit the appropriate .po file in the `locale` directory. For example, to translate to Spanish, edit `locale/es/leihs.po`.
+* To **improve an existing translation**, edit the translation files of the respective application.
+* To **add a new language**, add the translations for it to the translation files of the applications listed below. Name the language in the pull request (e.g. `it-CH`, Italiano).
 
-.po files can be edited with a wide variety of specialized editing tools. We recommend [poedit](https://poedit.net/) because it works the same way on many different operating systems.
+Only the translation files need to be changed. All further steps to activate a new language (adding it to the database, creating its mail templates, configuring the applications, compiling assets, etc.) are done by us before merging.
 
-## Adding missing translations in existing .po files
+Please keep the keys and placeholders (e.g. `{{count}}`, `%{name}`, `{name}`) unchanged and translate only the texts.
 
-Do **not** use the `rake gettext:find` task, as it destroys strings found in HAML views.
+# Translating the applications
 
-Instead, install gettext on your system to get the msgfmt and msgmerge utilities. Add any new strings that you've added to leihs to the locale/leihs.pot file. Then Merge with the existing target language that you want to translate to. For example:
+Each application of leihs keeps its own translation files. Paths are relative to the respective submodule of the [leihs repository](https://github.com/leihs/leihs).
 
-    msgmerge de_CH/leihs.po leihs.pot > de_CH/leihs.po.new
+## borrow
 
-Now examine leihs.po.new and rename it to leihs.po if you're happy with the merged result. Then go on to open the .po file for your language in a text editor or your favorite .po file editor. Newly found strings might be marked as fuzzy. Translate the strings, unfuzzy them and save the file.
+* File: [`src/common/leihs/borrow/translations.cljc`](https://github.com/leihs/leihs-borrow/blob/master/src/common/leihs/borrow/translations.cljc)
+* Format: a Clojure map; each text has an entry per locale. Texts use the ICU message format.
 
-If you have your own fork of leihs, push your contribution to your fork and send us a pull request. You don't need to worry about any further steps, we'll take care of the rest.
+  ```clojure
+  {:terms {:contract {:de-CH "Vertrag" :en-GB "Contract" :fr-CH "Contrat"}}}
+  ```
+* Missing texts fall back to German for `gsw-CH` and to English otherwise.
 
-## Translating JavaScript
+## lending
 
-JavaScript is a special case, as we needed to alias the gettext `_()` method in our templates. Instead, if you introduce a new string to any JavaScript template, please call the `_jed()` function on it. So anything you would use `_()` for in Ruby needs to be done with `_jed()` in JavaScript. Please check out the [Jed](https://messageformat.github.io/Jed/) documentation to find out more about what options you have in translating JavaScript strings.
+* Files of the application: [`resources/public/lending/assets/locales/<language>/translation.json`](https://github.com/leihs/leihs-lending/tree/master/resources/public/lending/assets/locales) (`de`, `en`), nested JSON as used by [i18next](https://www.i18next.com/):
 
-Now consult _Adding missing translations in existing .po files_ to find out how to add translations to the system. This is generally enough to cover the JavaScript strings.
+  ```json
+  "common": { "load-error": "Konnte nicht geladen werden", "cancel": "Abbrechen" }
+  ```
+* File of the printed contract: [`resources/i18n/translations.edn`](https://github.com/leihs/leihs-lending/blob/master/resources/i18n/translations.edn)
 
-If you want to be extra nice and have Node.js installed on your system, you can now immediately convert the .po files to .json files for Jed to use:
+  ```clojure
+  {:contract.quantity {:de-CH "Menge" :en-GB "Quantity" :fr-CH "Quantité"}}
+  ```
 
-    $ bundle exec rake app:i18n:po2json
+## inventory
 
-## Translating to a new language
+* Files: [`resources/public/inventory/assets/locales/<language>/translation.json`](https://github.com/leihs/leihs-inventory/tree/master/resources/public/inventory/assets/locales) (`de`, `en`, `fr-CH`), i18next JSON as in lending:
 
-If your language does not exist yet, create a new directory according to the [ISO-639 standard language code](https://en.wikipedia.org/wiki/List_of_ISO_639-1_codes) for your language, optionally followed by an underscore and a region code for your region. For example, to translate to Romanian, create the directory `locale/ro`.
+  ```json
+  "limit_result": "Resultat limitiert auf {{count}} Einträge"
+  ```
+* `bin/sync-locales` adds keys missing in the English file compared to the German one.
 
-Next, copy the translation template file locale/leihs.pot into the new directory using a .po extension, not .pot! For example:
+## admin and my
 
-    $ cp locale/leihs.pot locale/ro/leihs.po
+* Files: [`ui/src/locale/translations.json`](https://github.com/leihs/leihs-admin/blob/master/ui/src/locale/translations.json) in the admin repository and the identical file in the [my repository](https://github.com/leihs/leihs-my/blob/master/ui/src/locale/translations.json); keep both in sync.
+* Format: each text has an entry per language code:
 
-The new locale has also to be added to the list of the available ones in the rails initializers [gettext.rb](https://github.com/leihs/leihs_legacy/blob/master/config/initializers/gettext.rb#L14) and [i18n.rb](https://github.com/leihs/leihs_legacy/blob/master/config/initializers/i18n.rb#L1) as well as to `config/locales/*.yml`. It has also either to be added to the list of seeded languages in [database/db/seeds.sql](https://github.com/leihs/leihs_database/blob/master/db/seeds.sql) or inserted in the `languages` table for a particular leihs instance (see [Languages](Languages)).
+  ```json
+  "app_name_borrow": { "de": "Ausleihen", "en": "Borrow", "fr": "Emprunter", "es": "Borrow", "gsw": "Uuslehne" }
+  ```
+* These files cover the navigation bar and the sign-in and password pages. The admin interface itself is English only.
 
-Now continue as described under _Adding missing translations in existing .po files_.
+## procure
 
-Finally, add the translations for the new locale to the translation files of the other applications listed at the top of this page.
+* Files: [`client/src/locale/<language>.json`](https://github.com/leihs/leihs-procure/tree/master/client/src/locale) (`de`, `en`):
+
+  ```json
+  "form_btn_save": "Speichern"
+  ```
+* `xx.json` and `zz.json` are generated pseudo-locales for development; don't edit them.
+
+## legacy
+
+The legacy application (lending and inventory management under `/manage`) uses [gettext](https://www.gnu.org/software/gettext/).
+
+* Files: [`locale/<locale>/leihs.po`](https://github.com/leihs/leihs_legacy/tree/master/locale), e.g. `locale/de_CH/leihs.po`, and the template `locale/leihs.pot`.
+* Format:
+
+  ```
+  msgid "Approve"
+  msgstr "Genehmigen"
+  ```
+  The `msgid` is the English text; untranslated texts are shown in English.
+* .po files can be edited with a wide variety of specialized editing tools. We recommend [poedit](https://poedit.net/) because it works the same way on many different operating systems.
+* For a new language, copy the template into a new directory named by the [ISO-639 language code](https://en.wikipedia.org/wiki/List_of_ISO_639-1_codes), optionally followed by an underscore and a region code, e.g.:
+
+      $ cp locale/leihs.pot locale/it_CH/leihs.po
+
+* To merge new texts of the template into an existing translation, install gettext and run e.g.:
+
+      msgmerge locale/de_CH/leihs.po locale/leihs.pot > locale/de_CH/leihs.po.new
+
+  Examine `leihs.po.new` and rename it to `leihs.po` if you're happy with the merged result. Newly found texts might be marked as fuzzy; translate them and remove the fuzzy flag. `bin/translation-todos` lists fuzzy and untranslated entries.
+
+You don't need to compile the JavaScript translations (`bin/recompile-i18n`); we take care of that.
+
+# Mail templates
+
+The emails sent by leihs (e.g. order received, approved, reminders) are based on mail templates, which exist per language. They are part of the data of a leihs instance and are not translated via pull requests:
+
+* The global templates, from which the templates of new inventory pools are created, are edited by admins under Mail Templates (`/admin/mail-templates/`).
+* The templates of an inventory pool are edited under the inventory pool (`/admin/inventory-pools/:id/mail-templates/`).
+
+The templates for a new language are created by us when the language is added.
+
+# For developers
+
+How texts are marked for translation in the code:
+
+* borrow: `(t :borrow.some.key)` (`src/client/leihs/borrow/lib/translate.clj`)
+* lending, inventory: `(let [[t] (useTranslation)] (t "some.key"))` (react-i18next, configured in `i18n.config.js`)
+* lending contract: `(t :contract.quantity locale)` (`src/leihs/lending/server/i18n.clj`)
+* admin, my: `t('some_key')` (`ui/src/locale/translate.js`)
+* procure: `t('some_key')` (`client/src/locale/translate.js`)
+* legacy: `_("Some text")` in Ruby, ERB and HAML ([fast_gettext](https://github.com/grosser/fast_gettext)), `_jed("Some text")` in JavaScript and CoffeeScript ([Jed](https://messageformat.github.io/Jed/)). After changing .po files, run `bin/recompile-i18n` and commit the generated files; CI checks that they are in sync. Do **not** use the `rake gettext:find` task, as it destroys texts found in HAML views.

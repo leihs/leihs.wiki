@@ -7,6 +7,10 @@ Users sign in via an _authentication system_. leihs provides two kinds:
 2. any number of **external authentication systems**, which are bound to leihs via
    an API. See [External Authentication](external_authentication).
 
+leihs has no built-in LDAP support. To authenticate users against LDAP or
+Active Directory, use an external authentication system, e.g. an adapter that
+talks to LDAP/AD.
+
 
 Authentication systems
 ----------------------

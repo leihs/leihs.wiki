@@ -39,8 +39,8 @@ The demo installation is located at https://demo.leihs.zhdk.ch.
 # Documentation
 
 * Concepts: [Roles](Roles), [Delegations](Delegations), [Availability](Availability), [Borrow: basket and timeout](Borrow:-basket-and-timeout), [Fields](Fields), [Composite field type](Composite-field-type)
-* Operation: [Deployment](Deployment), [Upgrades](Upgrades), [Reverse proxy](Reverse-Proxy), [Authentication](authentication), [External authentication](external_authentication), [Email via Microsoft 365](Email-Microsoft-365), [Languages](Languages), [Admin API](Admin-API)
-* Development: [Contributing](Contributing), [Feature tests](Feature-Tests), [Translation guide](Translation-Guide), [Technical documentation](Documentation)
+* Operation: [Deployment](Deployment), [Upgrades](Upgrades), [Reverse proxy](Reverse-Proxy), [Authentication](authentication), [External authentication](external_authentication), [Email via Microsoft 365](Email-Microsoft-365), [Admin API](Admin-API)
+* Development: [Contributing](Contributing), [Feature tests](Feature-Tests), [Languages and translation](Translation-Guide)
 * [Support](Support)
 
 # Features

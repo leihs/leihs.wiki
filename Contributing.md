@@ -29,9 +29,15 @@ Your code:
 * Must satisfy our coding guidelines (checked by us on our CI server)
 * Must be covered by new tests if it introduces new functionality
 
+### Technical documentation
+
+Technical notes (e.g. on the architecture and business logic) are found in the [documentation submodule](https://github.com/leihs/leihs_documentation/tree/master). The READMEs of the respective submodules describe how to set up, run and test them.
+
+Some of our scenarios are specified in `.feature` files written in a human-readable syntax (Gherkin), mainly in the `legacy` and `integration-tests` submodules. They are run as tests in our continuous integration setup. See also [Feature tests](Feature-Tests).
+
 ### Contributing translations
 
-You can translate leihs into your language quite easily! See the [Translation-Guide](Translation-Guide) for instructions on how to create a translation.
+You can translate leihs into your language quite easily! See the [Translation-Guide](Translation-Guide) for the available languages and instructions on how to create a translation.
 
 ### Sponsoring the development of features
 
