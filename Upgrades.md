@@ -5,6 +5,7 @@ Upgrades from version `4.0.0` on are done with the Ansible playbooks of the [lei
 ### Upgrade sequence and instructions for major versions
 * [Upgrading 4.x to 5.x](Upgrading-4.x-to-5.x)
 * [Upgrading 5.x to 6.x](Upgrading-5.x-to-6.x)
+* [Upgrading 6.x to 7.x](Upgrading-6.x-to-7.x)
 
 ## Upgrade procedure up to version `3.72.0`
 
